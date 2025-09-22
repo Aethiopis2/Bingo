@@ -6,30 +6,34 @@
  */
 
 // generate a 5x5 classic bingo grid
-export function generateBoard() {
-    const board = [];
-    const usedNumbers = new Set();
+export function generateCard() {
+    const card = [];
+    const ranges = [
+        [1, 15],   // B
+        [16, 30],  // I
+        [31, 45],  // N
+        [46, 60],  // G
+        [61, 75],  // O
+    ];
 
-    for (let row = 0; row < 5; row++) {
-        const current_row = [];
-        
-        for (let col = 0; col < 5; col++) {
-            if (row === 2 && col === 2) {
-                current_row.push({number: "FREE", marked: true});
-            } // end if
-            else {
-                let num;
-                do {
-                    num = Math.floor(Math.random() * 75) + 1;
-                } while (usedNumbers.has(num));
+    for (let col = 0; col < 5; col++) {
+        const nums = new Set();
+        while (nums.size < 5) {
+        const num = Math.floor(Math.random() * (ranges[col][1] - ranges[col][0] + 1)) + ranges[col][0];
+        nums.add(num);
+        }
+        card.push([...nums]);
+    }
 
-                usedNumbers.add(num);
-                current_row.push({number: num, marked: false});
-            } // end else
-        } // end nested for col
+    // Convert to row-wise array of objects
+    const board = Array.from({ length: 5 }, (_, row) =>
+        Array.from({ length: 5 }, (_, col) => ({
+        number: card[col][row],
+        marked: row === 2 && col === 2, // free space
+        }))
+    );
 
-        board.push(current_row);
-    } // end for row
+    board[2][2] = { number: "FREE", marked: true }; // center free space
 
     return board;
 } // end generateBoard

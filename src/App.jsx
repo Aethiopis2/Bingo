@@ -1,99 +1,94 @@
-import { useEffect, useState } from 'react'
-import { generateBoard, checkBingo } from "./utils/bingoLogic.js"; 
-import './index.css'
-import Confetti from 'react-confetti';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Confetti from "react-confetti";
+import { generateCard, checkBingo } from "./utils/bingoLogic";
+import useSound from "use-sound";
 
-function App() {
-  const [board, setBoard] = useState(generateBoard());
+export default function App() {
+  const [board, setBoard] = useState(generateCard());
   const [calledNumbers, setCalledNumbers] = useState([]);
-  const [bingo, setBingo] = useState(false);
   const [lastNumber, setLastNumber] = useState(null);
-  const [windowSize, setWindowSize] = useState({width: 0, height: 0});
-  const [avilableNumbers, setAvailableNumbers] = useState(
-    Array.from({length: 75}, (_, i) => i + 1)
-  );
+  const [bingo, setBingo] = useState(false);
 
+  // Sounds
+  const [playDrumroll] = useSound("/sounds/drumroll.mp3", { volume: 0.7 });
+  const [playCall] = useSound("/sounds/call.mp3", { volume: 0.8 });
+  const [playWin] = useSound("/sounds/win.mp3", { volume: 0.9 });
 
-  useEffect(() => {
-    function updateWindowSize() {
-      setWindowSize({width: window.innerWidth, height: window.innerHeight});
-    } // end updateWindowSize
+  const allNumbers = Array.from({ length: 75 }, (_, i) => i + 1);
 
-    updateWindowSize();
-    window.addEventListener("resize", updateWindowSize);
+  const callNumber = () => {
+    if (calledNumbers.length >= 75 || bingo) return;
+    playDrumroll();
 
-    return () => window.removeEventListener("resize", updateWindowSize);
-  }, []);
+    setTimeout(() => {
+      const remaining = allNumbers.filter(n => !calledNumbers.includes(n));
+      const number = remaining[Math.floor(Math.random() * remaining.length)];
+      setCalledNumbers([...calledNumbers, number]);
+      setLastNumber(number);
+      playCall();
 
-  function callNumber() {
-    if (avilableNumbers.length == 0 || bingo) return;
-
-    const idx = Math.floor(Math.random() * avilableNumbers.length);
-    const number = avilableNumbers[idx];
-
-    setAvailableNumbers(prev => prev.filter((_, i) => i !== idx));
-    setCalledNumbers(prev => [...prev, number]);
-
-    // mark board
-    setBoard(prevBoard => 
-      prevBoard.map(row =>
-        row.map(cell => 
-          cell.number === number ? {...cell, marked: true} : cell
+      // Mark board if number is on the card
+      setBoard(prev =>
+        prev.map(row =>
+          row.map(cell =>
+            cell.number === number ? { ...cell, marked: true } : cell
+          )
         )
-      )
-    );
-  } // end callNumber
+      );
+    }, 1000); // suspense delay
+  };
 
-  // check for win
+  // Check Bingo
   useEffect(() => {
     if (!bingo && checkBingo(board)) {
       setBingo(true);
-    } // end if
+      playWin();
+    }
   }, [board, bingo]);
 
-  function resetGame() {
-    setBoard(generateBoard);
+  const resetGame = () => {
+    setBoard(generateCard());
     setCalledNumbers([]);
-    setAvailableNumbers(Array.from({length: 75}, (_, i) => i + 1));
-    setBingo(false);
     setLastNumber(null);
-  } // end resetGame
+    setBingo(false);
+  };
 
   return (
-    <div className='min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-pink-100 to-yellow-100 p-6 relative'>
-      {bingo && <Confetti width={windowSize.width} height={windowSize.height} />}
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-purple-800 to-pink-600 p-4 relative">
+      {bingo && <Confetti className="absolute top-0 left-0 w-full h-full" />}
 
-      <h1 className="text-5xl font-extrabold mb-6 text-purple-700 drop-shadow-lg">
-        Bingo with React
+      <h1 className="text-5xl font-extrabold mb-6 text-yellow-400 drop-shadow-lg">
+        🎲 Bingo
       </h1>
 
-      {/* lastCalledNumber animation */}
-      <AnimatePresence>
+      {/* Last Called Number */}
+      <AnimatePresence mode="wait">
         {lastNumber && !bingo && (
-          <motion.div 
+          <motion.div
             key={lastNumber}
             initial={{ scale: 0, opacity: 0, y: -30 }}
-            animate={{ scale: 1.3, opacity: 1, y: 0 }}
+            animate={{ scale: 1.5, opacity: 1, y: 0 }}
             exit={{ scale: 0, opacity: 0, y: 30 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15 }}
-            className="text-6xl font-bold text-orange-600 mb-4">
+            transition={{ type: "spring", stiffness: 200 }}
+            className="text-7xl font-bold text-yellow-300 drop-shadow-lg mb-4"
+          >
             {lastNumber}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* bingo board */}
-      <div className="grid grid-cols-5 gap-2 mp-4">
+      {/* Bingo Card */}
+      <div className="grid grid-cols-5 gap-2 mb-6">
         {board.flat().map((cell, i) => (
           <motion.div
             key={i}
             animate={{ scale: cell.marked ? 1.1 : 1 }}
             transition={{ type: "spring", stiffness: 200 }}
-            className={`w-16 h-16 flex items-center justify-center border-2 rounded-2xl text-xl font-bold shadow-md ${
+            className={`w-16 h-16 flex items-center justify-center border-2 rounded-lg font-bold text-xl shadow-md ${
               cell.marked
                 ? "bg-green-500 text-white"
-                : "bg-white hover:bg-yellow-200"
+                : "bg-white text-gray-800 hover:bg-yellow-200"
             }`}
           >
             {cell.number}
@@ -101,28 +96,26 @@ function App() {
         ))}
       </div>
 
-      {/* Call Button */}
+      {/* Call Number / Reset */}
       {!bingo ? (
         <button
           onClick={callNumber}
-          className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 mt-3 rounded-xl shadow-lg text-xl"
+          className="bg-yellow-400 text-black font-bold py-2 px-6 rounded-xl shadow-lg hover:scale-105 transition-transform"
         >
           Call Number
         </button>
       ) : (
-        <motion.button
+        <button
           onClick={resetGame}
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 300 }}
-          className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 mt-3 rounded-xl shadow-lg text-xl"
+          className="bg-green-500 text-white font-bold py-2 px-6 rounded-xl shadow-lg hover:scale-105 transition-transform"
         >
           🎉 BINGO! Play Again
-        </motion.button>
+        </button>
       )}
 
-      <div className="mt-4">
-        <h2 className="text-2xl font-semibold mb-2">Called Numbers</h2>
+      {/* Called Numbers */}
+      <div className="mt-6 max-w-md text-center">
+        <h2 className="text-2xl font-semibold mb-2 text-white">Called Numbers</h2>
         <div className="flex flex-wrap gap-1 justify-center">
           {calledNumbers.map((num, idx) => (
             <motion.span
@@ -137,7 +130,5 @@ function App() {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
-export default App
