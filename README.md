@@ -30,21 +30,14 @@ Perfect for demonstrating real-world React development skills, state management,
 - **TailwindCSS** (styling)
 - **Vite** (fast dev build)
 
----
-
-## 📷 Screenshot
-![ReactBingo Screenshot](./screenshot.png)  
-*(Add a screenshot of the game board here)*
-
----
 
 ## 🧑‍💻 How to Run Locally
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/react-bingo.git
+git clone https://github.com/Aethiopis2/Bingo.git
 
 # Navigate into the project
-cd react-bingo
+cd Bingo
 
 # Install dependencies
 npm install
