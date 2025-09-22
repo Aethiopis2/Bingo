@@ -9,7 +9,7 @@ Perfect for demonstrating real-world React development skills, state management,
 
 ## 🚀 Live Demo
 [🔗 **Play ReactBingo Now**](https://bingo-6e2s2xmbq-aethiopis2s-projects.vercel.app)  
-(*Deployed via Netlify or Vercel — just click and play!*)
+(*Deployed via Vercel*)
 
 ---
 
