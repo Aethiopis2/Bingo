@@ -13,7 +13,7 @@ export default function App() {
   // Sounds
   const [playDrumroll] = useSound("/sounds/drumroll.mp3", { volume: 0.7 });
   const [playCall] = useSound("/sounds/call.mp3", { volume: 0.8 });
-  const [playWin] = useSound("/sounds/win.mp3", { volume: 0.9 });
+  const [playWin] = useSound("/sounds/bingo.mp3", { volume: 0.9 });
 
   const allNumbers = Array.from({ length: 75 }, (_, i) => i + 1);
 
